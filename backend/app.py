@@ -4,6 +4,7 @@ from __future__ import annotations
 import threading
 from contextlib import asynccontextmanager
 
+from sqlalchemy.exc import IntegrityError
 from starlette.applications import Starlette
 from starlette.middleware import Middleware
 from starlette.middleware.base import BaseHTTPMiddleware
@@ -47,7 +48,11 @@ def ensure_initialized() -> None:
         init_db()
         if AUTO_SEED_DEMO_DATA:
             with get_db() as db:
-                seed_database(db)
+                try:
+                    seed_database(db)
+                except IntegrityError:
+                    # Another concurrent serverless instance seeded the database first
+                    db.rollback()
         _initialized_for_url = curr_url
 
 
@@ -58,7 +63,15 @@ async def lifespan(_app: Starlette):
 
 
 async def health_check(_request: Request) -> JSONResponse:
-    return JSONResponse({"status": "ok", "service": "halodoc-mmis-fullstack"})
+    from backend.database import engine
+
+    return JSONResponse(
+        {
+            "status": "ok",
+            "service": "halodoc-mmis-fullstack",
+            "database": engine.dialect.name,
+        }
+    )
 
 
 async def serve_spa_index(_request: Request):

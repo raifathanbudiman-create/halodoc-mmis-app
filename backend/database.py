@@ -7,8 +7,9 @@ from typing import Generator
 
 from sqlalchemy import create_engine, event
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
+from sqlalchemy.pool import NullPool
 
-from backend.config import DATABASE_URL, UPLOAD_DIR
+from backend.config import DATABASE_URL, IS_VERCEL, UPLOAD_DIR
 
 
 class Base(DeclarativeBase):
@@ -37,9 +38,13 @@ def build_engine(url: str = DATABASE_URL):
     url = _normalize_url(url)
     _prepare_storage_dirs(url)
     connect_args = {}
+    engine_kwargs = {"future": True, "pool_pre_ping": True}
     if url.startswith("sqlite"):
         connect_args = {"check_same_thread": False}
-    eng = create_engine(url, connect_args=connect_args, future=True, pool_pre_ping=True)
+    elif IS_VERCEL:
+        # PgBouncer / Neon serverless pooling: NullPool avoids stale or exhausted Lambda connections
+        engine_kwargs["poolclass"] = NullPool
+    eng = create_engine(url, connect_args=connect_args, **engine_kwargs)
 
     if url.startswith("sqlite"):
         @event.listens_for(eng, "connect")
