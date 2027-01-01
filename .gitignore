@@ -1,0 +1,15 @@
+.env
+.env.local
+.vercel/
+__pycache__/
+*.py[cod]
+*$py.class
+data/
+*.db
+*.sqlite3
+.pytest_cache/
+.venv/
+venv/
+*.log
+.DS_Store
+Thumbs.db

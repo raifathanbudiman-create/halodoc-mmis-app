@@ -1,0 +1,40 @@
+:root {
+  --halo-primary: #E0004D;
+  --halo-primary-hover: #C40042;
+  --halo-primary-soft: #FDF0F3;
+  --halo-plum: #6B2172;
+  --halo-emerald: #0A7143;
+  --halo-emerald-dark: #1C5B3E;
+  --halo-tint-blue: #E8EEF9;
+  --halo-tint-mint: #F0F9FA;
+  --halo-shadow-card: 0 2px 8px rgba(17, 24, 39, 0.06);
+  --halo-shadow-elevated: 0 8px 24px rgba(17, 24, 39, 0.12);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+.shadow-halo-card {
+  box-shadow: var(--halo-shadow-card);
+}
+
+.shadow-halo-elevated {
+  box-shadow: var(--halo-shadow-elevated);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.bg-hilda-gradient {
+  background: linear-gradient(135deg, #6B21A8 0%, #E0004D 100%);
+}
+
+.bg-promo-homecare {
+  background: linear-gradient(110deg, #D9004C 0%, #E0004D 55%, #F59E0B 100%);
+}
