@@ -5,7 +5,8 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Generator
 
-from sqlalchemy import create_engine, event
+from sqlalchemy import create_engine, event, inspect
+from sqlalchemy.exc import IntegrityError, ProgrammingError
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 from sqlalchemy.pool import NullPool
 
@@ -78,4 +79,13 @@ def get_db() -> Generator[Session, None, None]:
 
 def init_db() -> None:
     from backend import models  # noqa: F401
-    Base.metadata.create_all(bind=engine)
+
+    existing = set(inspect(engine).get_table_names())
+    needed = set(Base.metadata.tables.keys())
+    if needed.issubset(existing):
+        return
+    try:
+        Base.metadata.create_all(bind=engine, checkfirst=True)
+    except (IntegrityError, ProgrammingError):
+        # Concurrent serverless cold-start already created the table(s)
+        pass
